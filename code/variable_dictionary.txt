@@ -1,0 +1,49 @@
+***************************
+* entry_ind_dun_l dataset *
+***************************
+
+ihs_growth_8090 = growth of businesses 1880-1890
+dum_po20SRSN = presence of a new post office (dummy)
+tot_biz_city_1880 = number of existent businesses in 1880
+ln_tot_biz_city_1880 = number of existent businesses in 1880 (log)
+lnpop_80 = population in 1880 (log, after imputation)
+rail10 = presence of railways within 10km (dummy)
+river10  = presence of river/waterways within 10km (dummy)
+county_id = country identifier
+industry_id = industry identifier
+city_county_id = city identifier
+post_routes_iv_green = post route instrument
+dist_calinht_km = km distance to california historical trail
+dist_spanishht_km = km distance to spanish historical trail
+_20km_stock_mopo_1880 = existent post offices with money order capability 
+mopo_d = post office has money order capability (dummy)
+external_finance = financial dependece 
+industry_tel_use_prop = proportion of businesses within an industry that are listed in the phone book (1990 values for nominator)
+journout = presence of journal outside California (dummy)
+n_journ_outcali = number of journals outside California
+n_journ_cali = number of journals in California
+perc_pat_iss = percent of issued patents
+
+******************************************************
+* performance_l (only variables not mentioned above) *
+******************************************************
+growth_dum = growth in performance 1880-1890 (dummy)
+pos_cat = growth in performance 1880-1890 (category)
+decreasep_dum = decline in performance 1880-1890 (dummy)
+midpoint_delta = difference between the logged midpoints of financial categories 1880-1890
+survived_to_90 = firm has survived until 1890 (dummy)
+multi_est_1880 = firm has multi-establishment (dummy)
+multi_founder_1880 = firm has multi-founder (dummy)
+family_biz_1880 = firm is family business (dummy)
+ethn = founder ethnicity (categorical)
+dist_to_sacram = distance to sacramento
+dist_to_sf = distance to san francisco
+pecu_strength_N_1880 = perfomance in 1880 (category) 
+pecu_strength_N_1890 = perfomance in 1890 (category) 
+dif_biz = delta businesses from 1880 to 1890
+seeds = industry is seed-related (dummy)
+african = founder is of African ethnicity (dummy)
+asian = founder is of Asian ethnicity (dummy)
+european = founder is of European ethnicity (dummy)
+hispanic = founder is of Hispanic ethnicity (dummy)
+ind_con = industry concentration

@@ -1,0 +1,7 @@
+table_id,panel_id,column_id,row_order,row_type,paper_var_name,data_var_name,stat_scope,coef,std_err,t_stat,p_value,stars,n_obs,r2,adj_r2,fit_stat_name,fit_stat_value,depvar_paper,depvar_data,estimator,controls_note,fe_note,sample_note
+1,1,main_var,0,postal_routes,coef_row,-0.192,0.057,,,,,14942.0,,,,,,1(Post Offices),OLS,,,,
+2,1,main_var,0,postal_routes,coef_row,-1.174,0.498,,,,,13423.0,,,,,,1(Post Offices),Logit,,,,
+3,1,main_var,0,entry_growth,coef_row,0.186,0.107,,,,,14942.0,,,,,,1(Post Offices),IV,,,,
+4,1,main_var,0,entry_growth,coef_row,0.203,0.115,,,,,14942.0,,,,,,1(Post Offices),IV,,,,
+5,1,summary,0,,summary_row,,,,,,,,,329.2,,,,,,,,,
+6,1,summary,0,,summary_row,,,,,,,,,329.2,,,,,,,,,

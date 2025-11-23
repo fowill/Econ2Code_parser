@@ -1,0 +1,854 @@
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------
+      name:  <unnamed>
+       log:  entry_final.log
+  log type:  text
+started on:   2 Jul 2024, 14:16:35
+
+. clear all
+
+. set more off
+
+. set seed 123456
+
+. set matsize 8000
+set matsize ignored.
+    Matrix sizes are no longer limited by c(matsize) in modern Statas.  Matrix sizes are now limited by
+    edition of Stata.  See limits for more details.
+
+. 
+. 
+. use "entry_ind_dun_l.dta" 
+
+. 
+. 
+. local contr ln_tot_biz_city_1880 lnpop_80 rail10 river10 
+
+. local pos dum_po20SRSN
+
+. 
+. ************
+
+. *Table 1
+
+. ************
+
+. eststo clear
+
+. eststo: quietly estpost summarize new_1880 new_1890 ihs_growth_8090 dum_po20SRSN city_pop_imputed_1880 tot_bi
+> z_city_1880  rail10 river10 _20km_stock_mopo_1880 external_finance industry_tel_use_prop n_journ_outcali perc
+> _pat_iss, detail
+(est1 stored)
+
+. esttab, cells ("  min(fmt(2)) p25(fmt(2)) mean(fmt(2)) p50(fmt(2)) p95(fmt(2)) max(fmt(2)) " ) compress label
+>  , using "tables/des_stats_entry.tex", replace
+(output written to tables/des_stats_entry.tex)
+
+. 
+. ***********
+
+. *Table 2
+
+. ***********
+
+. 
+. eststo clear
+
+. eststo: reghdfe ihs_growth_8090  `pos', absorb(county_id industry_id) vce(cluster city_county_id)
+(MWFE estimator converged in 2 iterations)
+
+HDFE Linear regression                            Number of obs   =     38,812
+Absorbing 2 HDFE groups                           F(   1,   1251) =       5.34
+Statistics robust to heteroskedasticity           Prob > F        =     0.0210
+                                                  R-squared       =     0.0390
+                                                  Adj R-squared   =     0.0370
+                                                  Within R-sq.    =     0.0011
+Number of clusters (city_county_id) =      1,252  Root MSE        =     0.3719
+
+                     (Std. err. adjusted for 1,252 clusters in city_county_id)
+------------------------------------------------------------------------------
+             |               Robust
+ihs_gro~8090 | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+dum_po20SRSN |   .0302757   .0131056     2.31   0.021     .0045642    .0559872
+       _cons |  -.0082907   .0046183    -1.80   0.073    -.0173512    .0007699
+------------------------------------------------------------------------------
+
+Absorbed degrees of freedom:
+-----------------------------------------------------+
+ Absorbed FE | Categories  - Redundant  = Num. Coefs |
+-------------+---------------------------------------|
+   county_id |        52           0          52     |
+ industry_id |        31           1          30     |
+-----------------------------------------------------+
+(est1 stored)
+
+. eststo: reghdfe ihs_growth_8090  `pos' ln_tot_biz_city_1880, absorb(county_id industry_id) vce(cluster city_c
+> ounty_id)
+(MWFE estimator converged in 2 iterations)
+
+HDFE Linear regression                            Number of obs   =     38,812
+Absorbing 2 HDFE groups                           F(   2,   1251) =      61.73
+Statistics robust to heteroskedasticity           Prob > F        =     0.0000
+                                                  R-squared       =     0.1169
+                                                  Adj R-squared   =     0.1150
+                                                  Within R-sq.    =     0.0821
+Number of clusters (city_county_id) =      1,252  Root MSE        =     0.3565
+
+                             (Std. err. adjusted for 1,252 clusters in city_county_id)
+--------------------------------------------------------------------------------------
+                     |               Robust
+     ihs_growth_8090 | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+---------------------+----------------------------------------------------------------
+        dum_po20SRSN |   .0452247   .0144647     3.13   0.002      .016847    .0736024
+ln_tot_biz_city_1880 |  -.2891837   .0333566    -8.67   0.000    -.3546248   -.2237426
+               _cons |   .0271122    .005349     5.07   0.000     .0166182    .0376063
+--------------------------------------------------------------------------------------
+
+Absorbed degrees of freedom:
+-----------------------------------------------------+
+ Absorbed FE | Categories  - Redundant  = Num. Coefs |
+-------------+---------------------------------------|
+   county_id |        52           0          52     |
+ industry_id |        31           1          30     |
+-----------------------------------------------------+
+(est2 stored)
+
+. eststo: reghdfe ihs_growth_8090  `pos' ln_tot_biz_city_1880 lnpop_80 , absorb(county_id industry_id) vce(clus
+> ter city_county_id)
+(MWFE estimator converged in 2 iterations)
+
+HDFE Linear regression                            Number of obs   =     38,812
+Absorbing 2 HDFE groups                           F(   3,   1251) =     141.01
+Statistics robust to heteroskedasticity           Prob > F        =     0.0000
+                                                  R-squared       =     0.1800
+                                                  Adj R-squared   =     0.1782
+                                                  Within R-sq.    =     0.1477
+Number of clusters (city_county_id) =      1,252  Root MSE        =     0.3435
+
+                             (Std. err. adjusted for 1,252 clusters in city_county_id)
+--------------------------------------------------------------------------------------
+                     |               Robust
+     ihs_growth_8090 | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+---------------------+----------------------------------------------------------------
+        dum_po20SRSN |   .0348568   .0128468     2.71   0.007     .0096532    .0600604
+ln_tot_biz_city_1880 |  -.4364406   .0264791   -16.48   0.000     -.488389   -.3844923
+            lnpop_80 |   .1082924    .009422    11.49   0.000     .0898077    .1267771
+               _cons |  -.4831031   .0453401   -10.66   0.000    -.5720541   -.3941521
+--------------------------------------------------------------------------------------
+
+Absorbed degrees of freedom:
+-----------------------------------------------------+
+ Absorbed FE | Categories  - Redundant  = Num. Coefs |
+-------------+---------------------------------------|
+   county_id |        52           0          52     |
+ industry_id |        31           1          30     |
+-----------------------------------------------------+
+(est3 stored)
+
+. eststo: reghdfe ihs_growth_8090  `pos' ln_tot_biz_city_1880 lnpop_80 rail10 river10 , absorb(county_id indust
+> ry_id) vce(cluster city_county_id)
+(MWFE estimator converged in 2 iterations)
+
+HDFE Linear regression                            Number of obs   =     38,812
+Absorbing 2 HDFE groups                           F(   5,   1251) =      84.41
+Statistics robust to heteroskedasticity           Prob > F        =     0.0000
+                                                  R-squared       =     0.1821
+                                                  Adj R-squared   =     0.1803
+                                                  Within R-sq.    =     0.1498
+Number of clusters (city_county_id) =      1,252  Root MSE        =     0.3431
+
+                             (Std. err. adjusted for 1,252 clusters in city_county_id)
+--------------------------------------------------------------------------------------
+                     |               Robust
+     ihs_growth_8090 | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+---------------------+----------------------------------------------------------------
+        dum_po20SRSN |   .0331794   .0128975     2.57   0.010     .0078762    .0584825
+ln_tot_biz_city_1880 |  -.4378531   .0265863   -16.47   0.000    -.4900117   -.3856945
+            lnpop_80 |   .1059201   .0093975    11.27   0.000     .0874836    .1243566
+              rail10 |   .0470619   .0169779     2.77   0.006     .0137536    .0803702
+             river10 |  -.0385714   .0182639    -2.11   0.035    -.0744026   -.0027402
+               _cons |  -.4813368   .0452397   -10.64   0.000    -.5700908   -.3925828
+--------------------------------------------------------------------------------------
+
+Absorbed degrees of freedom:
+-----------------------------------------------------+
+ Absorbed FE | Categories  - Redundant  = Num. Coefs |
+-------------+---------------------------------------|
+   county_id |        52           0          52     |
+ industry_id |        31           1          30     |
+-----------------------------------------------------+
+(est4 stored)
+
+. esttab using "tables/entry_main.tex", keep(`pos') se(3) b(3) stat(N widstat, labels("N" "F" )) nonotes bookta
+> bs label noconstant star(* 0.10 ** 0.05 *** 0.01) replace
+(output written to tables/entry_main.tex)
+
+. 
+. 
+. ************
+
+. *Table 3
+
+. ***********
+
+. 
+. eststo clear
+
+. eststo: logit dum_po20SRSN post_routes_iv_green `contr' i.county_id i.industry_id , vce(cluster county_id)
+
+note: 1.county_id != 0 predicts failure perfectly;
+      1.county_id omitted and 62 obs not used.
+
+note: 6.county_id != 0 predicts success perfectly;
+      6.county_id omitted and 31 obs not used.
+
+note: 7.county_id != 0 predicts failure perfectly;
+      7.county_id omitted and 155 obs not used.
+
+note: 15.county_id != 0 predicts failure perfectly;
+      15.county_id omitted and 124 obs not used.
+
+note: 19.county_id != 0 predicts failure perfectly;
+      19.county_id omitted and 93 obs not used.
+
+note: 26.county_id != 0 predicts failure perfectly;
+      26.county_id omitted and 310 obs not used.
+
+note: 28.county_id != 0 predicts failure perfectly;
+      28.county_id omitted and 62 obs not used.
+
+note: 39.county_id != 0 predicts success perfectly;
+      39.county_id omitted and 31 obs not used.
+
+note: 41.county_id != 0 predicts failure perfectly;
+      41.county_id omitted and 279 obs not used.
+
+note: 43.county_id != 0 predicts failure perfectly;
+      43.county_id omitted and 62 obs not used.
+
+note: 44.county_id != 0 predicts failure perfectly;
+      44.county_id omitted and 93 obs not used.
+
+note: 47.county_id != 0 predicts failure perfectly;
+      47.county_id omitted and 93 obs not used.
+
+note: 49.county_id != 0 predicts success perfectly;
+      49.county_id omitted and 93 obs not used.
+
+note: 50.county_id != 0 predicts failure perfectly;
+      50.county_id omitted and 31 obs not used.
+
+Iteration 0:  Log pseudolikelihood = -7922.6337  
+Iteration 1:  Log pseudolikelihood =  -6818.724  
+Iteration 2:  Log pseudolikelihood = -6772.3393  
+Iteration 3:  Log pseudolikelihood =  -6771.917  
+Iteration 4:  Log pseudolikelihood = -6771.9167  
+
+Logistic regression                                     Number of obs = 13,423
+                                                        Wald chi2(34) =      .
+                                                        Prob > chi2   =      .
+Log pseudolikelihood = -6771.9167                       Pseudo R2     = 0.1452
+
+                                     (Std. err. adjusted for 36 clusters in county_id)
+--------------------------------------------------------------------------------------
+                     |               Robust
+        dum_po20SRSN | Coefficient  std. err.      z    P>|z|     [95% conf. interval]
+---------------------+----------------------------------------------------------------
+post_routes_iv_green |  -1.173945    .498489    -2.36   0.019    -2.150966   -.1969247
+ln_tot_biz_city_1880 |  -.0687288   .1595009    -0.43   0.667    -.3813448    .2438872
+            lnpop_80 |   .1666753   .1527711     1.09   0.275    -.1327506    .4661012
+              rail10 |   1.204401   .5072485     2.37   0.018     .2102124     2.19859
+             river10 |   .4272428   .8358309     0.51   0.609    -1.210956    2.065441
+                     |
+           county_id |
+                  1  |          0  (empty)
+                  2  |  -1.285393    .166338    -7.73   0.000    -1.611409   -.9593766
+                  3  |  -.9001303   .2892213    -3.11   0.002    -1.466994   -.3332669
+                  4  |  -1.468028   .2630252    -5.58   0.000    -1.983547   -.9525077
+                  5  |  -.5402992   .3558474    -1.52   0.129    -1.237747    .1571489
+                  6  |          0  (empty)
+                  7  |          0  (empty)
+                  8  |  -1.537438   .0882037   -17.43   0.000    -1.710314   -1.364562
+                  9  |   .1450661    .232248     0.62   0.532    -.3101315    .6002638
+                 10  |  -.8302999   .4032419    -2.06   0.039     -1.62064   -.0399603
+                 11  |  -2.397863   .2620121    -9.15   0.000    -2.911397   -1.884329
+                 12  |  -2.064327   .0247399   -83.44   0.000    -2.112816   -2.015837
+                 13  |   1.737209   .2641275     6.58   0.000     1.219529     2.25489
+                 14  |  -.7414645   .2558325    -2.90   0.004    -1.242887   -.2400419
+                 15  |          0  (empty)
+                 16  |  -2.213152   .3243106    -6.82   0.000    -2.848789   -1.577515
+                 17  |  -1.757851   .2631228    -6.68   0.000    -2.273562    -1.24214
+                 18  |   .1496906   .3721471     0.40   0.688    -.5797044    .8790856
+                 19  |          0  (empty)
+                 20  |  -1.161495    .267125    -4.35   0.000     -1.68505   -.6379391
+                 21  |  -1.603872   .2774444    -5.78   0.000    -2.147653    -1.06009
+                 22  |  -1.464665   .2637353    -5.55   0.000    -1.981577   -.9477535
+                 24  |  -1.269189   .0900763   -14.09   0.000    -1.445736   -1.092643
+                 25  |  -2.793794   .1601819   -17.44   0.000    -3.107745   -2.479843
+                 26  |          0  (empty)
+                 27  |  -1.952924   .5288654    -3.69   0.000    -2.989481   -.9163674
+                 28  |          0  (empty)
+                 29  |  -1.270368   .1801497    -7.05   0.000    -1.623455   -.9172812
+                 30  |   .0267256   .2341839     0.11   0.909    -.4322665    .4857176
+                 32  |   -.614467   .5000683    -1.23   0.219    -1.594583    .3656489
+                 33  |   .6121964    .257208     2.38   0.017     .1080779    1.116315
+                 34  |  -.8114593   .2856707    -2.84   0.005    -1.371364    -.251555
+                 35  |   .8995026   .3132831     2.87   0.004     .2854789    1.513526
+                 36  |   .9133321   .1138929     8.02   0.000     .6901061    1.136558
+                 37  |   -1.34836   .1649687    -8.17   0.000    -1.671693   -1.025028
+                 38  |  -.4411269   .1923009    -2.29   0.022    -.8180298    -.064224
+                 39  |          0  (empty)
+                 40  |   .8425781   .2628637     3.21   0.001     .3273747    1.357782
+                 41  |          0  (empty)
+                 42  |  -.8368539   .1740812    -4.81   0.000    -1.178047   -.4956611
+                 43  |          0  (empty)
+                 44  |          0  (empty)
+                 45  |  -1.016807   .5929283    -1.71   0.086    -2.178925    .1453115
+                 46  |   .1565079   .3048472     0.51   0.608    -.4409816    .7539975
+                 47  |          0  (empty)
+                 48  |  -2.021092   .2518633    -8.02   0.000    -2.514735   -1.527449
+                 49  |          0  (empty)
+                 50  |          0  (empty)
+                 51  |  -1.405494   .1718157    -8.18   0.000    -1.742246   -1.068741
+                     |
+         industry_id |
+                  1  |    .002401   .0055116     0.44   0.663    -.0084016    .0132035
+                  2  |   .0017484   .0038737     0.45   0.652    -.0058439    .0093408
+                  3  |   .0089472   .0204799     0.44   0.662    -.0311926     .049087
+                  4  |   .0050668   .0118297     0.43   0.668    -.0181189    .0282526
+                  5  |   .0235044   .0532704     0.44   0.659    -.0809037    .1279125
+                  6  |   .0034471   .0077256     0.45   0.655    -.0116948    .0185891
+                  7  |   .0004757   .0013006     0.37   0.715    -.0020735    .0030249
+                  8  |   -.000546    .001322    -0.41   0.680     -.003137     .002045
+                  9  |   .0010688   .0025227     0.42   0.672    -.0038755    .0060131
+                 10  |   .0092389   .0210914     0.44   0.661    -.0320996    .0505774
+                 11  |   .0028752   .0064821     0.44   0.657    -.0098295    .0155799
+                 12  |     .00574   .0129204     0.44   0.657    -.0195835    .0310635
+                 13  |   .0002079   .0007117     0.29   0.770    -.0011869    .0016027
+                 14  |   .0069272   .0158097     0.44   0.661    -.0240593    .0379136
+                 15  |   .0001857   .0005836     0.32   0.750    -.0009582    .0013295
+                 16  |    .002383   .0053192     0.45   0.654    -.0080425    .0128085
+                 17  |   .0036833   .0085256     0.43   0.666    -.0130266    .0203932
+                 18  |    .027337   .0618762     0.44   0.659    -.0939382    .1486122
+                 19  |   .0071703   .0163131     0.44   0.660    -.0248029    .0391435
+                 20  |   .0013478   .0031194     0.43   0.666     -.004766    .0074617
+                 21  |   .0054943    .012621     0.44   0.663    -.0192424     .030231
+                 22  |  -.0006674   .0016007    -0.42   0.677    -.0038047      .00247
+                 23  |   .0033128   .0077071     0.43   0.667    -.0117928    .0184184
+                 24  |  -.0004146   .0011306    -0.37   0.714    -.0026305    .0018013
+                 25  |   .0058289   .0130639     0.45   0.655    -.0197759    .0314338
+                 26  |   .0396677    .089876     0.44   0.659    -.1364861    .2158215
+                 27  |   .0016915   .0037619     0.45   0.653    -.0056817    .0090647
+                 28  |   .0100232   .0226295     0.44   0.658    -.0343298    .0543762
+                 29  |   .0016625   .0039515     0.42   0.674    -.0060822    .0094073
+                 30  |   .0002578   .0007133     0.36   0.718    -.0011402    .0016558
+                     |
+               _cons |  -1.080901   .7734022    -1.40   0.162    -2.596741    .4349398
+--------------------------------------------------------------------------------------
+(est1 stored)
+
+. eststo: ivreghdfe ihs_growth_8090  (`pos' = post_routes_iv_green )  `contr'   , absorb(county_id industry_id)
+>  cluster(city_county_id) first
+(MWFE estimator converged in 2 iterations)
+
+First-stage regressions
+-----------------------
+
+
+First-stage regression of dum_po20SRSN:
+
+Statistics robust to heteroskedasticity and clustering on city_county_id
+Number of obs =                  14942
+Number of clusters (city_county_id) =    482
+--------------------------------------------------------------------------------------
+                     |               Robust
+        dum_po20SRSN | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+---------------------+----------------------------------------------------------------
+post_routes_iv_green |  -.1924774    .057737    -3.33   0.001     -.305649   -.0793058
+ln_tot_biz_city_1880 |  -.0049318   .0271759    -0.18   0.856       -.0582    .0483364
+            lnpop_80 |   .0253071   .0216505     1.17   0.242    -.0171305    .0677446
+              rail10 |   .2090345   .0635013     3.29   0.001      .084564     .333505
+             river10 |   .0698062   .1065588     0.66   0.512    -.1390622    .2786746
+--------------------------------------------------------------------------------------
+F test of excluded instruments:
+  F(  1,   481) =    11.11
+  Prob > F      =   0.0009
+Sanderson-Windmeijer multivariate F test of excluded instruments:
+  F(  1,   481) =    11.11
+  Prob > F      =   0.0009
+
+
+
+Summary results for first-stage regressions
+-------------------------------------------
+
+                                           (Underid)            (Weak id)
+Variable     | F(  1,   481)  P-val | SW Chi-sq(  1) P-val | SW F(  1,   481)
+dum_po20SRSN |      11.11    0.0009 |       11.20   0.0008 |       11.11
+
+NB: first-stage test statistics cluster-robust
+
+Stock-Yogo weak ID F test critical values for single endogenous regressor:
+                                   10% maximal IV size             16.38
+                                   15% maximal IV size              8.96
+                                   20% maximal IV size              6.66
+                                   25% maximal IV size              5.53
+Source: Stock-Yogo (2005).  Reproduced by permission.
+NB: Critical values are for i.i.d. errors only.
+
+Underidentification test
+Ho: matrix of reduced form coefficients has rank=K1-1 (underidentified)
+Ha: matrix has rank=K1 (identified)
+Kleibergen-Paap rk LM statistic          Chi-sq(1)=10.33    P-val=0.0013
+
+Weak identification test
+Ho: equation is weakly identified
+Cragg-Donald Wald F statistic                                     357.20
+Kleibergen-Paap Wald rk F statistic                                11.11
+
+Stock-Yogo weak ID test critical values for K1=1 and L1=1:
+                                   10% maximal IV size             16.38
+                                   15% maximal IV size              8.96
+                                   20% maximal IV size              6.66
+                                   25% maximal IV size              5.53
+Source: Stock-Yogo (2005).  Reproduced by permission.
+NB: Critical values are for Cragg-Donald F statistic and i.i.d. errors.
+
+Weak-instrument-robust inference
+Tests of joint significance of endogenous regressors B1 in main equation
+Ho: B1=0 and orthogonality conditions are valid
+Anderson-Rubin Wald test           F(1,481)=       4.02     P-val=0.0455
+Anderson-Rubin Wald test           Chi-sq(1)=      4.05     P-val=0.0441
+Stock-Wright LM S statistic        Chi-sq(1)=      4.52     P-val=0.0335
+
+NB: Underidentification, weak identification and weak-identification-robust
+    test statistics cluster-robust
+
+Number of clusters             N_clust  =        482
+Number of observations               N  =      14942
+Number of regressors                 K  =          5
+Number of endogenous regressors      K1 =          1
+Number of instruments                L  =          5
+Number of excluded instruments       L1 =          1
+
+IV (2SLS) estimation
+--------------------
+
+Estimates efficient for homoskedasticity only
+Statistics robust to heteroskedasticity and clustering on city_county_id
+
+Number of clusters (city_county_id) =    482          Number of obs =    14942
+                                                      F(  5,   481) =    55.82
+                                                      Prob > F      =   0.0000
+Total (centered) SS     =  1460.180383                Centered R2   =   0.1238
+Total (uncentered) SS   =  1460.180383                Uncentered R2 =   0.1238
+Residual SS             =  1279.470023                Root MSE      =    .2935
+
+--------------------------------------------------------------------------------------
+                     |               Robust
+     ihs_growth_8090 | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+---------------------+----------------------------------------------------------------
+        dum_po20SRSN |   .1855271   .1072147     1.73   0.084      -.02514    .3961942
+ln_tot_biz_city_1880 |  -.4889591   .0472743   -10.34   0.000    -.5818488   -.3960694
+            lnpop_80 |   .0803635   .0146235     5.50   0.000     .0516297    .1090974
+              rail10 |   .0199276   .0288353     0.69   0.490    -.0367311    .0765863
+             river10 |  -.0832732   .0379413    -2.19   0.029    -.1578244   -.0087219
+--------------------------------------------------------------------------------------
+Underidentification test (Kleibergen-Paap rk LM statistic):             10.325
+                                                   Chi-sq(1) P-val =    0.0013
+------------------------------------------------------------------------------
+Weak identification test (Cragg-Donald Wald F statistic):              357.201
+                         (Kleibergen-Paap rk Wald F statistic):         11.114
+Stock-Yogo weak ID test critical values: 10% maximal IV size             16.38
+                                         15% maximal IV size              8.96
+                                         20% maximal IV size              6.66
+                                         25% maximal IV size              5.53
+Source: Stock-Yogo (2005).  Reproduced by permission.
+NB: Critical values are for Cragg-Donald F statistic and i.i.d. errors.
+------------------------------------------------------------------------------
+Hansen J statistic (overidentification test of all instruments):         0.000
+                                                 (equation exactly identified)
+------------------------------------------------------------------------------
+Instrumented:         dum_po20SRSN
+Included instruments: ln_tot_biz_city_1880 lnpop_80 rail10 river10
+Excluded instruments: post_routes_iv_green
+Partialled-out:       _cons
+                      nb: total SS, model F and R2s are after partialling-out;
+                          any small-sample adjustments include partialled-out
+                          variables in regressor count K
+------------------------------------------------------------------------------
+
+Absorbed degrees of freedom:
+-----------------------------------------------------+
+ Absorbed FE | Categories  - Redundant  = Num. Coefs |
+-------------+---------------------------------------|
+   county_id |        50           0          50     |
+ industry_id |        31           1          30     |
+-----------------------------------------------------+
+(est2 stored)
+
+. eststo: ivreghdfe ihs_growth_8090  (`pos' = post_routes_iv_green )  `contr' dist_calinht_km  dist_spanishht_k
+> m  , absorb(county_id industry_id) cluster(city_county_id) first
+(MWFE estimator converged in 2 iterations)
+
+First-stage regressions
+-----------------------
+
+
+First-stage regression of dum_po20SRSN:
+
+Statistics robust to heteroskedasticity and clustering on city_county_id
+Number of obs =                  14942
+Number of clusters (city_county_id) =    482
+--------------------------------------------------------------------------------------
+                     |               Robust
+        dum_po20SRSN | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+---------------------+----------------------------------------------------------------
+post_routes_iv_green |  -.1843135   .0570907    -3.23   0.001    -.2962183   -.0724088
+ln_tot_biz_city_1880 |  -.0039826   .0266942    -0.15   0.881    -.0563066    .0483413
+            lnpop_80 |   .0219267   .0215142     1.02   0.308    -.0202439    .0640972
+              rail10 |   .2098413   .0649148     3.23   0.001     .0826003    .3370823
+             river10 |   .0824352   .1043364     0.79   0.429     -.122077    .2869474
+     dist_calinht_km |  -.0010611   .0005311    -2.00   0.046    -.0021021   -.0000201
+   dist_spanishht_km |  -.0006633   .0004872    -1.36   0.173    -.0016182    .0002916
+--------------------------------------------------------------------------------------
+F test of excluded instruments:
+  F(  1,   481) =    10.42
+  Prob > F      =   0.0013
+Sanderson-Windmeijer multivariate F test of excluded instruments:
+  F(  1,   481) =    10.42
+  Prob > F      =   0.0013
+
+
+
+Summary results for first-stage regressions
+-------------------------------------------
+
+                                           (Underid)            (Weak id)
+Variable     | F(  1,   481)  P-val | SW Chi-sq(  1) P-val | SW F(  1,   481)
+dum_po20SRSN |      10.42    0.0013 |       10.50   0.0012 |       10.42
+
+NB: first-stage test statistics cluster-robust
+
+Stock-Yogo weak ID F test critical values for single endogenous regressor:
+                                   10% maximal IV size             16.38
+                                   15% maximal IV size              8.96
+                                   20% maximal IV size              6.66
+                                   25% maximal IV size              5.53
+Source: Stock-Yogo (2005).  Reproduced by permission.
+NB: Critical values are for i.i.d. errors only.
+
+Underidentification test
+Ho: matrix of reduced form coefficients has rank=K1-1 (underidentified)
+Ha: matrix has rank=K1 (identified)
+Kleibergen-Paap rk LM statistic          Chi-sq(1)=9.70     P-val=0.0018
+
+Weak identification test
+Ho: equation is weakly identified
+Cragg-Donald Wald F statistic                                     329.20
+Kleibergen-Paap Wald rk F statistic                                10.42
+
+Stock-Yogo weak ID test critical values for K1=1 and L1=1:
+                                   10% maximal IV size             16.38
+                                   15% maximal IV size              8.96
+                                   20% maximal IV size              6.66
+                                   25% maximal IV size              5.53
+Source: Stock-Yogo (2005).  Reproduced by permission.
+NB: Critical values are for Cragg-Donald F statistic and i.i.d. errors.
+
+Weak-instrument-robust inference
+Tests of joint significance of endogenous regressors B1 in main equation
+Ho: B1=0 and orthogonality conditions are valid
+Anderson-Rubin Wald test           F(1,481)=       4.35     P-val=0.0376
+Anderson-Rubin Wald test           Chi-sq(1)=      4.38     P-val=0.0363
+Stock-Wright LM S statistic        Chi-sq(1)=      5.00     P-val=0.0254
+
+NB: Underidentification, weak identification and weak-identification-robust
+    test statistics cluster-robust
+
+Number of clusters             N_clust  =        482
+Number of observations               N  =      14942
+Number of regressors                 K  =          7
+Number of endogenous regressors      K1 =          1
+Number of instruments                L  =          7
+Number of excluded instruments       L1 =          1
+
+IV (2SLS) estimation
+--------------------
+
+Estimates efficient for homoskedasticity only
+Statistics robust to heteroskedasticity and clustering on city_county_id
+
+Number of clusters (city_county_id) =    482          Number of obs =    14942
+                                                      F(  7,   481) =    40.24
+                                                      Prob > F      =   0.0000
+Total (centered) SS     =  1460.180383                Centered R2   =   0.1150
+Total (uncentered) SS   =  1460.180383                Uncentered R2 =   0.1150
+Residual SS             =  1292.227009                Root MSE      =    .2949
+
+--------------------------------------------------------------------------------------
+                     |               Robust
+     ihs_growth_8090 | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+---------------------+----------------------------------------------------------------
+        dum_po20SRSN |   .2027768   .1150303     1.76   0.079    -.0232471    .4288008
+ln_tot_biz_city_1880 |     -.4893   .0472042   -10.37   0.000    -.5820519   -.3965481
+            lnpop_80 |   .0808617   .0146606     5.52   0.000      .052055    .1096685
+              rail10 |   .0147447   .0299101     0.49   0.622    -.0440258    .0735153
+             river10 |  -.0888649   .0383404    -2.32   0.021    -.1642003   -.0135295
+     dist_calinht_km |   .0002269   .0002072     1.10   0.274    -.0001802    .0006339
+   dist_spanishht_km |   .0002913   .0002047     1.42   0.155    -.0001109    .0006934
+--------------------------------------------------------------------------------------
+Underidentification test (Kleibergen-Paap rk LM statistic):              9.702
+                                                   Chi-sq(1) P-val =    0.0018
+------------------------------------------------------------------------------
+Weak identification test (Cragg-Donald Wald F statistic):              329.201
+                         (Kleibergen-Paap rk Wald F statistic):         10.423
+Stock-Yogo weak ID test critical values: 10% maximal IV size             16.38
+                                         15% maximal IV size              8.96
+                                         20% maximal IV size              6.66
+                                         25% maximal IV size              5.53
+Source: Stock-Yogo (2005).  Reproduced by permission.
+NB: Critical values are for Cragg-Donald F statistic and i.i.d. errors.
+------------------------------------------------------------------------------
+Hansen J statistic (overidentification test of all instruments):         0.000
+                                                 (equation exactly identified)
+------------------------------------------------------------------------------
+Instrumented:         dum_po20SRSN
+Included instruments: ln_tot_biz_city_1880 lnpop_80 rail10 river10
+                      dist_calinht_km dist_spanishht_km
+Excluded instruments: post_routes_iv_green
+Partialled-out:       _cons
+                      nb: total SS, model F and R2s are after partialling-out;
+                          any small-sample adjustments include partialled-out
+                          variables in regressor count K
+------------------------------------------------------------------------------
+
+Absorbed degrees of freedom:
+-----------------------------------------------------+
+ Absorbed FE | Categories  - Redundant  = Num. Coefs |
+-------------+---------------------------------------|
+   county_id |        50           0          50     |
+ industry_id |        31           1          30     |
+-----------------------------------------------------+
+(est3 stored)
+
+. esttab using "tables/entry_iv.tex", se(3) b(3) keep(post_routes_iv_green `pos') stats(N, labels("N Observatio
+> ns" "r2 R Squared")) nonotes booktabs label noconstant star(* 0.10 ** 0.05 *** 0.01) replace
+(output written to tables/entry_iv.tex)
+
+. 
+. 
+. ************
+
+. *Table 4
+
+. ***********
+
+. 
+. eststo clear
+
+. eststo: reghdfe ihs_growth_8090  c.`pos'##i.mopo_d `contr', absorb(county_id industry_id) vce(cluster city_co
+> unty_id)
+(MWFE estimator converged in 2 iterations)
+
+HDFE Linear regression                            Number of obs   =     38,812
+Absorbing 2 HDFE groups                           F(   7,   1251) =      60.44
+Statistics robust to heteroskedasticity           Prob > F        =     0.0000
+                                                  R-squared       =     0.1826
+                                                  Adj R-squared   =     0.1807
+                                                  Within R-sq.    =     0.1503
+Number of clusters (city_county_id) =      1,252  Root MSE        =     0.3430
+
+                              (Std. err. adjusted for 1,252 clusters in city_county_id)
+---------------------------------------------------------------------------------------
+                      |               Robust
+      ihs_growth_8090 | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+----------------------+----------------------------------------------------------------
+         dum_po20SRSN |    .029554   .0134839     2.19   0.029     .0031005    .0560074
+             1.mopo_d |   .0207431   .0157095     1.32   0.187    -.0100768     .051563
+                      |
+mopo_d#c.dum_po20SRSN |
+                   1  |   .0076546   .0352663     0.22   0.828    -.0615331    .0768422
+                      |
+ ln_tot_biz_city_1880 |  -.4394874   .0266364   -16.50   0.000    -.4917444   -.3872304
+             lnpop_80 |   .1037876   .0094612    10.97   0.000      .085226    .1223492
+               rail10 |   .0432338   .0169137     2.56   0.011     .0100515    .0764162
+              river10 |  -.0397345   .0182719    -2.17   0.030    -.0755815   -.0038875
+                _cons |  -.4743119   .0447183   -10.61   0.000     -.562043   -.3865808
+---------------------------------------------------------------------------------------
+
+Absorbed degrees of freedom:
+-----------------------------------------------------+
+ Absorbed FE | Categories  - Redundant  = Num. Coefs |
+-------------+---------------------------------------|
+   county_id |        52           0          52     |
+ industry_id |        31           1          30     |
+-----------------------------------------------------+
+(est1 stored)
+
+. eststo: reghdfe ihs_growth_8090  c.`pos'##c.external_finance `contr', absorb(county_id) vce(cluster city_coun
+> ty_id)
+(MWFE estimator converged in 1 iterations)
+
+HDFE Linear regression                            Number of obs   =     17,528
+Absorbing 1 HDFE group                            F(   7,   1251) =      43.94
+Statistics robust to heteroskedasticity           Prob > F        =     0.0000
+                                                  R-squared       =     0.1665
+                                                  Adj R-squared   =     0.1638
+                                                  Within R-sq.    =     0.1462
+Number of clusters (city_county_id) =      1,252  Root MSE        =     0.3262
+
+                                          (Std. err. adjusted for 1,252 clusters in city_county_id)
+---------------------------------------------------------------------------------------------------
+                                  |               Robust
+                  ihs_growth_8090 | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+----------------------------------+----------------------------------------------------------------
+                     dum_po20SRSN |   .0376216   .0149817     2.51   0.012     .0082296    .0670137
+                 external_finance |   .0082514    .002843     2.90   0.004     .0026739     .013829
+                                  |
+c.dum_po20SRSN#c.external_finance |   .0027579   .0074805     0.37   0.712    -.0119178    .0174336
+                                  |
+             ln_tot_biz_city_1880 |  -.4018848   .0293197   -13.71   0.000     -.459406   -.3443635
+                         lnpop_80 |   .1071742   .0107148    10.00   0.000     .0861532    .1281951
+                           rail10 |   .0455728   .0191652     2.38   0.018     .0079734    .0831723
+                          river10 |  -.0321471   .0196904    -1.63   0.103    -.0707769    .0064827
+                            _cons |  -.4988088    .051529    -9.68   0.000    -.5999016   -.3977161
+---------------------------------------------------------------------------------------------------
+
+Absorbed degrees of freedom:
+-----------------------------------------------------+
+ Absorbed FE | Categories  - Redundant  = Num. Coefs |
+-------------+---------------------------------------|
+   county_id |        52           0          52     |
+-----------------------------------------------------+
+(est2 stored)
+
+. eststo: reghdfe ihs_growth_8090  c.`pos'##c.industry_tel_use_prop `contr', absorb(county_id) vce(cluster coun
+> ty_id)
+(MWFE estimator converged in 1 iterations)
+
+HDFE Linear regression                            Number of obs   =     38,812
+Absorbing 1 HDFE group                            F(   7,     51) =      60.29
+Statistics robust to heteroskedasticity           Prob > F        =     0.0000
+                                                  R-squared       =     0.1735
+                                                  Adj R-squared   =     0.1722
+                                                  Within R-sq.    =     0.1581
+Number of clusters (county_id) =         52       Root MSE        =     0.3448
+
+                                                       (Std. err. adjusted for 52 clusters in county_id)
+--------------------------------------------------------------------------------------------------------
+                                       |               Robust
+                       ihs_growth_8090 | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+---------------------------------------+----------------------------------------------------------------
+                          dum_po20SRSN |   .0377475   .0128244     2.94   0.005     .0120014    .0634936
+                 industry_tel_use_prop |  -.0025372   .0062252    -0.41   0.685    -.0150348    .0099603
+                                       |
+c.dum_po20SRSN#c.industry_tel_use_prop |  -.0315352   .0205661    -1.53   0.131    -.0728233    .0097529
+                                       |
+                  ln_tot_biz_city_1880 |  -.4050973   .0244185   -16.59   0.000    -.4541195   -.3560751
+                              lnpop_80 |    .100158   .0116301     8.61   0.000     .0768096    .1235064
+                                rail10 |   .0459747   .0146633     3.14   0.003     .0165368    .0754126
+                               river10 |  -.0392858   .0158639    -2.48   0.017    -.0711339   -.0074378
+                                 _cons |  -.4565082   .0590911    -7.73   0.000    -.5751385   -.3378779
+--------------------------------------------------------------------------------------------------------
+
+Absorbed degrees of freedom:
+-----------------------------------------------------+
+ Absorbed FE | Categories  - Redundant  = Num. Coefs |
+-------------+---------------------------------------|
+   county_id |        52          52           0    *|
+-----------------------------------------------------+
+* = FE nested within cluster; treated as redundant for DoF computation
+(est3 stored)
+
+. eststo: reghdfe ihs_growth_8090  c.`pos'##i.journout  `contr' n_journ_cali, absorb(county_id) vce(cluster cit
+> y_county_id )
+(MWFE estimator converged in 1 iterations)
+
+HDFE Linear regression                            Number of obs   =     38,812
+Absorbing 1 HDFE group                            F(   8,   1251) =      66.53
+Statistics robust to heteroskedasticity           Prob > F        =     0.0000
+                                                  R-squared       =     0.1761
+                                                  Adj R-squared   =     0.1748
+                                                  Within R-sq.    =     0.1607
+Number of clusters (city_county_id) =      1,252  Root MSE        =     0.3442
+
+                                (Std. err. adjusted for 1,252 clusters in city_county_id)
+-----------------------------------------------------------------------------------------
+                        |               Robust
+        ihs_growth_8090 | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+------------------------+----------------------------------------------------------------
+           dum_po20SRSN |    .015747   .0112717     1.40   0.163    -.0063665    .0378606
+             1.journout |   .0061385   .0035436     1.73   0.083    -.0008136    .0130906
+                        |
+journout#c.dum_po20SRSN |
+                     1  |   .0262712   .0097083     2.71   0.007     .0072248    .0453176
+                        |
+   ln_tot_biz_city_1880 |  -.4147068   .0225839   -18.36   0.000    -.4590133   -.3704002
+               lnpop_80 |   .1018484     .00943    10.80   0.000      .083348    .1203487
+                 rail10 |   .0462937   .0168763     2.74   0.006     .0131847    .0794026
+                river10 |  -.0390762   .0178701    -2.19   0.029     -.074135   -.0040175
+           n_journ_cali |   .0138656   .0022105     6.27   0.000     .0095288    .0182024
+                  _cons |  -.4756547    .045842   -10.38   0.000    -.5655904    -.385719
+-----------------------------------------------------------------------------------------
+
+Absorbed degrees of freedom:
+-----------------------------------------------------+
+ Absorbed FE | Categories  - Redundant  = Num. Coefs |
+-------------+---------------------------------------|
+   county_id |        52           0          52     |
+-----------------------------------------------------+
+(est4 stored)
+
+. eststo: reghdfe ihs_growth_8090  c.`pos'##c.perc_pat_iss  `contr' , absorb(county_id) vce(cluster city_county
+> _id )
+(MWFE estimator converged in 1 iterations)
+
+HDFE Linear regression                            Number of obs   =     38,812
+Absorbing 1 HDFE group                            F(   7,   1251) =      73.31
+Statistics robust to heteroskedasticity           Prob > F        =     0.0000
+                                                  R-squared       =     0.1734
+                                                  Adj R-squared   =     0.1722
+                                                  Within R-sq.    =     0.1580
+Number of clusters (city_county_id) =      1,252  Root MSE        =     0.3448
+
+                                      (Std. err. adjusted for 1,252 clusters in city_county_id)
+-----------------------------------------------------------------------------------------------
+                              |               Robust
+              ihs_growth_8090 | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+------------------------------+----------------------------------------------------------------
+                 dum_po20SRSN |   .0253585   .0125148     2.03   0.043     .0008062    .0499109
+                 perc_pat_iss |  -.0117059   .0164012    -0.71   0.476    -.0438828    .0204711
+                              |
+c.dum_po20SRSN#c.perc_pat_iss |   .0695125   .0361042     1.93   0.054    -.0013189    .1403439
+                              |
+         ln_tot_biz_city_1880 |  -.4044442   .0220733   -18.32   0.000     -.447749   -.3611394
+                     lnpop_80 |   .1000431    .009368    10.68   0.000     .0816644    .1184218
+                       rail10 |    .045953   .0168388     2.73   0.006     .0129176    .0789884
+                      river10 |  -.0393001   .0177047    -2.22   0.027    -.0740343   -.0045658
+                        _cons |  -.4552446   .0454988   -10.01   0.000     -.544507   -.3659821
+-----------------------------------------------------------------------------------------------
+
+Absorbed degrees of freedom:
+-----------------------------------------------------+
+ Absorbed FE | Categories  - Redundant  = Num. Coefs |
+-------------+---------------------------------------|
+   county_id |        52           0          52     |
+-----------------------------------------------------+
+(est5 stored)
+
+. esttab using "tables/entry_mechanisms.tex", se(3) b(3) drop(`contr') stats(N, labels("N Observations" "r2 R S
+> quared")) nonotes booktabs label noconstant star(* 0.10 ** 0.05 *** 0.01) replace
+(output written to tables/entry_mechanisms.tex)
+
+. 
+. 
+. 
+. 
+. log close
+      name:  <unnamed>
+       log:  entry_final.log
+  log type:  text
+ closed on:   2 Jul 2024, 14:17:07
+---------------------------------------------------------------------------------------------------------------
